@@ -1,0 +1,7 @@
+{
+  "name": "fuzzy-craft-app",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
