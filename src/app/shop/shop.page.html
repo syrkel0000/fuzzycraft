@@ -1,0 +1,87 @@
+<ion-header class="shop-header">
+  <ion-toolbar class="header-toolbar">
+    <ion-title class="header-title">Shop</ion-title>
+    <div class="header-accent"></div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="shop-content">
+  <!-- Search & Filter -->
+  <div class="filter-section">
+    <div class="search-box">
+      <ion-icon name="search" class="search-icon"></ion-icon>
+      <ion-input
+        [(ngModel)]="searchQuery"
+        (ionChange)="onSearchChange()"
+        placeholder="Search products..."
+        class="search-input"
+      ></ion-input>
+    </div>
+
+    <div class="category-dropdown">
+      <select
+        [(ngModel)]="selectedCategory"
+        (change)="onCategoryChange()"
+        class="category-select"
+      >
+        <option value="">All Categories</option>
+        <option *ngFor="let cat of categories" [value]="cat">
+          {{ cat | titlecase }}
+        </option>
+      </select>
+      <ion-icon name="chevronDown" class="dropdown-icon"></ion-icon>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner color="primary"></ion-spinner>
+    <p>Loading products...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && filteredProducts.length === 0" class="empty-state">
+    <p>No products found</p>
+  </div>
+
+  <!-- Products Grid -->
+  <div *ngIf="!loading && filteredProducts.length > 0" class="products-grid">
+    <div
+      *ngFor="let product of filteredProducts; let i = index"
+      class="product-card"
+      [style.animation-delay]="i * 0.05 + 's'"
+    >
+      <div class="product-image">
+        <img [src]="product.image" [alt]="product.title" />
+      </div>
+
+      <div class="product-info">
+        <h3 class="product-title">{{ product.title }}</h3>
+        <p class="product-category">{{ product.category | titlecase }}</p>
+        <p class="product-description">{{ product.description }}</p>
+
+        <div class="product-price">
+          <span class="price">₱{{ product.price }}</span>
+        </div>
+
+        <div class="product-actions">
+          <ion-button
+            (click)="openShopee(product)"
+            class="shopee-btn"
+            fill="solid"
+          >
+            <ion-icon name="openOutline"></ion-icon>
+            View on Shopee
+          </ion-button>
+          <ion-button
+            (click)="shareProduct(product)"
+            class="share-btn"
+            fill="outline"
+          >
+            Share
+          </ion-button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

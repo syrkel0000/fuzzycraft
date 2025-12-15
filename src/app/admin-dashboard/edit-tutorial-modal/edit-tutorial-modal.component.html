@@ -1,0 +1,101 @@
+<ion-header class="modal-header">
+  <ion-toolbar>
+    <ion-title>Edit Tutorial</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="dismiss()">
+        <ion-icon name="close" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="modal-content">
+  <div *ngIf="error" class="error-banner">
+    <ion-icon name="alert-circle"></ion-icon>
+    <span>{{ error }}</span>
+  </div>
+
+  <form (ngSubmit)="submit()" class="edit-form">
+    <ion-item class="form-input">
+      <ion-label position="floating">Title</ion-label>
+      <ion-input [(ngModel)]="formData.title" name="title"></ion-input>
+    </ion-item>
+
+    <ion-item class="form-input">
+      <ion-label position="floating">Description</ion-label>
+      <ion-textarea
+        [(ngModel)]="formData.description"
+        name="description"
+        rows="3"
+      ></ion-textarea>
+    </ion-item>
+
+    <ion-item class="form-input">
+      <ion-label>Difficulty</ion-label>
+      <ion-select [(ngModel)]="formData.difficulty" name="difficulty">
+        <ion-select-option value="easy">Easy</ion-select-option>
+        <ion-select-option value="medium">Medium</ion-select-option>
+        <ion-select-option value="hard">Hard</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item class="form-input">
+      <ion-label position="floating">Estimated Time</ion-label>
+      <ion-input
+        [(ngModel)]="formData.estimatedTime"
+        name="estimatedTime"
+        placeholder="e.g. 30 minutes"
+      ></ion-input>
+    </ion-item>
+
+    <div class="materials-section">
+      <div class="materials-header">
+        <h3>Materials</h3>
+        <ion-button size="small" fill="outline" (click)="addMaterial()">
+          <ion-icon name="add"></ion-icon>
+        </ion-button>
+      </div>
+
+      <div
+        *ngFor="let material of formData.materials; let i = index"
+        class="material-item"
+      >
+        <ion-item class="form-input">
+          <ion-label position="floating">Material Name</ion-label>
+          <ion-input
+            [(ngModel)]="material.name"
+            [name]="'materialName' + i"
+          ></ion-input>
+        </ion-item>
+
+        <ion-item class="form-input">
+          <ion-label position="floating">Quantity</ion-label>
+          <ion-input
+            [(ngModel)]="material.quantity"
+            [name]="'materialQty' + i"
+          ></ion-input>
+        </ion-item>
+
+        <ion-button
+          *ngIf="formData.materials.length > 1"
+          fill="clear"
+          size="small"
+          color="danger"
+          (click)="removeMaterial(i)"
+        >
+          <ion-icon name="trash"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+
+    <ion-button
+      expand="block"
+      type="submit"
+      [disabled]="loading"
+      class="submit-btn"
+    >
+      <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+      <span *ngIf="!loading">Save Changes</span>
+    </ion-button>
+  </form>
+</ion-content>

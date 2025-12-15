@@ -1,0 +1,219 @@
+<ion-header class="gallery-header">
+  <ion-toolbar class="header-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" class="back-btn"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="header-title">Community Gallery</ion-title>
+    <div class="header-accent"></div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="gallery-content">
+  <!-- Search & Filter Bar -->
+  <div class="search-filter-section">
+    <div class="search-box">
+      <ion-icon name="search" class="search-icon"></ion-icon>
+      <ion-input
+        [(ngModel)]="searchQuery"
+        (ionChange)="onSearchChange()"
+        placeholder="Search creations, artists..."
+        class="search-input"
+      ></ion-input>
+    </div>
+
+    <div class="sort-dropdown">
+      <select
+        [(ngModel)]="sortBy"
+        (change)="onSortChange()"
+        class="sort-select"
+      >
+        <option value="recent">Recent</option>
+        <option value="popular">Popular</option>
+        <option value="trending">Trending</option>
+      </select>
+      <ion-icon name="chevronDown" class="sort-icon"></ion-icon>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner color="primary"></ion-spinner>
+    <p>Loading gallery...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && filteredPhotos.length === 0" class="empty-state">
+    <div class="empty-icon">
+      <ion-icon name="images"></ion-icon>
+    </div>
+    <h3>No Creations Yet</h3>
+    <p>
+      {{ searchQuery.trim() ? 'No results found. Try different search terms.' :
+      'Be the first to share your creation!' }}
+    </p>
+    <ion-button routerLink="/photo-upload" fill="outline" class="empty-cta">
+      Upload Creation
+    </ion-button>
+  </div>
+
+  <!-- Gallery Grid -->
+  <div *ngIf="!loading && filteredPhotos.length > 0" class="gallery-grid">
+    <div
+      *ngFor="let photo of filteredPhotos; let i = index"
+      class="gallery-item"
+      [style.animation-delay]="i * 0.05 + 's'"
+    >
+      <div class="photo-card" (click)="selectPhoto(photo)">
+        <div class="image-container">
+          <ion-img [src]="photo.photoUrl" class="photo-image"></ion-img>
+          <div class="image-overlay">
+            <div class="overlay-content">
+              <ion-icon name="eye" class="view-icon"></ion-icon>
+              <span>View Details</span>
+            </div>
+          </div>
+
+          <!-- Photo Badges -->
+          <div class="photo-badges">
+            <span class="tutorial-badge">{{ photo.tutorial.title }}</span>
+          </div>
+
+          <!-- Creator Info Overlay -->
+          <div class="creator-overlay">
+            <div class="creator-avatar">
+              {{ photo.uploadedBy.username.charAt(0).toUpperCase() }}
+            </div>
+            <div class="creator-info">
+              <p class="creator-name">{{ photo.uploadedBy.username }}</p>
+              <p class="created-time">{{ getTimeAgo(photo.timestamp) }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Content -->
+        <div class="card-content">
+          <p class="caption">{{ photo.caption }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load More -->
+  <div *ngIf="!loading && filteredPhotos.length > 0" class="load-more-section">
+    <p class="count-text">Showing {{ filteredPhotos.length }} creations</p>
+  </div>
+</ion-content>
+
+<!-- Photo Detail Modal -->
+<ion-modal
+  [isOpen]="showFeedbackModal"
+  (didDismiss)="closeModal()"
+  class="photo-detail-modal"
+>
+  <ng-template>
+    <ion-header class="modal-header">
+      <ion-toolbar class="modal-toolbar">
+        <ion-title class="modal-title">Creation Details</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeModal()" class="close-btn">
+            <ion-icon name="close"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="modal-content" *ngIf="selectedPhoto">
+      <!-- Photo Section - Full Width -->
+      <div class="photo-section-wrapper">
+        <div class="photo-display">
+          <img [src]="selectedPhoto.photoUrl" alt="Creation" />
+        </div>
+
+        <!-- Creator Info Bar - Overlay on Image -->
+        <div class="creator-info-bar">
+          <div class="creator-badge">
+            <div class="creator-avatar">
+              {{ selectedPhoto.uploadedBy.username.charAt(0).toUpperCase() }}
+            </div>
+            <div class="creator-text">
+              <h4 class="creator-name">
+                {{ selectedPhoto.uploadedBy.username }}
+              </h4>
+              <span class="time-posted"
+                >{{ getTimeAgo(selectedPhoto.timestamp) }}</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meta Info Section -->
+      <div class="meta-section">
+        <div class="tutorial-tag">
+          <span class="tag-label">{{ selectedPhoto.tutorial.title }}</span>
+        </div>
+        <p class="caption-text" *ngIf="selectedPhoto.caption">
+          {{ selectedPhoto.caption }}
+        </p>
+      </div>
+
+      <!-- Divider -->
+      <div class="section-divider"></div>
+
+      <!-- Comments Section -->
+      <div class="comments-section">
+        <h3 class="comments-title">Comments</h3>
+
+        <!-- Comments List -->
+        <div *ngIf="feedbacks.length > 0" class="comments-list">
+          <div *ngFor="let feedback of feedbacks" class="comment-item">
+            <div class="comment-bubble">
+              <div class="comment-header">
+                <h5 class="comment-author">
+                  {{ feedback.feedbackFrom.username }}
+                </h5>
+                <span class="comment-time"
+                  >{{ getTimeAgo(feedback.createdAt) }}</span
+                >
+              </div>
+              <p class="comment-text">{{ feedback.comment }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="feedbacks.length === 0" class="empty-comments">
+          <ion-icon name="chatbubbleOutline"></ion-icon>
+          <p>No comments yet. Be the first to comment!</p>
+        </div>
+      </div>
+
+      <!-- Add Comment Section -->
+      <div class="add-comment-section">
+        <div class="comment-input-box">
+          <div class="input-wrapper">
+            <ion-textarea
+              [(ngModel)]="feedbackComment"
+              placeholder="Share your thoughts..."
+              rows="3"
+              maxlength="500"
+              class="comment-textarea"
+            ></ion-textarea>
+          </div>
+        </div>
+
+        <div class="comment-footer">
+          <span class="char-count">{{ feedbackComment.length }}/500</span>
+          <ion-button
+            (click)="submitFeedback()"
+            [disabled]="!feedbackComment.trim() || submitting"
+            class="post-btn"
+          >
+            <span *ngIf="!submitting">Post Comment</span>
+            <ion-spinner *ngIf="submitting" name="dots"></ion-spinner>
+          </ion-button>
+        </div>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

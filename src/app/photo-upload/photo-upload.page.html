@@ -1,0 +1,212 @@
+<ion-header class="upload-header">
+  <ion-toolbar class="header-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" class="back-btn"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="header-title">Upload Your Creation</ion-title>
+    <div class="header-accent"></div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="upload-content">
+  <!-- Success State -->
+  <div *ngIf="success" class="success-overlay">
+    <div class="success-container">
+      <div class="success-icon">
+        <ion-icon name="checkmarkCircle"></ion-icon>
+      </div>
+      <h2 class="success-title">Upload Successful!</h2>
+      <p class="success-subtitle">Your photo is pending admin review</p>
+      <div class="success-progress">
+        <div class="progress-bar"></div>
+      </div>
+      <small>Redirecting...</small>
+    </div>
+  </div>
+
+  <!-- Form State -->
+  <form *ngIf="!success" (ngSubmit)="submit()" class="upload-form">
+    <!-- Error Banner -->
+    <div *ngIf="error && formTouched" class="error-banner">
+      <div class="error-icon">
+        <ion-icon name="alertCircle"></ion-icon>
+      </div>
+      <div class="error-content">
+        <strong>Error</strong>
+        <span>{{ error }}</span>
+      </div>
+    </div>
+
+    <!-- Step 1: Select Tutorial -->
+    <div class="form-section">
+      <div class="section-header">
+        <div class="step-badge">1</div>
+        <div class="section-info">
+          <h3>Select Tutorial</h3>
+          <p>Which tutorial did you follow?</p>
+        </div>
+      </div>
+
+      <div class="select-wrapper">
+        <ion-select
+          [(ngModel)]="selectedTutorial"
+          name="tutorial"
+          class="tutorial-select"
+          (ionChange)="formTouched = true"
+        >
+          <ion-select-option value="">Choose a tutorial...</ion-select-option>
+          <ion-select-option
+            *ngFor="let tutorial of tutorials"
+            [value]="tutorial._id"
+          >
+            {{ tutorial.title }}
+          </ion-select-option>
+        </ion-select>
+        <div class="select-arrow">
+          <ion-icon name="chevronDown"></ion-icon>
+        </div>
+      </div>
+
+      <p class="section-helper" *ngIf="!selectedTutorial && formTouched">
+        Please select a tutorial to continue
+      </p>
+    </div>
+
+    <!-- Step 2: Upload Photo -->
+    <div class="form-section">
+      <div class="section-header">
+        <div class="step-badge">2</div>
+        <div class="section-info">
+          <h3>Upload Photo</h3>
+          <p>Take a photo or choose from gallery</p>
+        </div>
+      </div>
+
+      <!-- Upload Options -->
+      <div *ngIf="!photoUrl" class="upload-options">
+        <button
+          type="button"
+          class="option-btn camera-btn"
+          (click)="openCamera()"
+        >
+          <div class="option-icon">
+            <ion-icon name="camera"></ion-icon>
+          </div>
+          <span>Take Photo</span>
+          <small>Use your camera</small>
+        </button>
+
+        <div class="divider">OR</div>
+
+        <button
+          type="button"
+          class="option-btn gallery-btn"
+          (click)="openGallery()"
+        >
+          <div class="option-icon">
+            <ion-icon name="image"></ion-icon>
+          </div>
+          <span>Choose from Gallery</span>
+          <small>Select from your device</small>
+        </button>
+      </div>
+
+      <!-- Photo Preview -->
+      <div *ngIf="photoUrl" class="photo-preview-container">
+        <div class="photo-preview">
+          <img [src]="photoUrl" alt="Preview" />
+          <div class="preview-overlay">
+            <button
+              type="button"
+              class="change-btn"
+              (click)="presentUploadOptions()"
+            >
+              <ion-icon name="image"></ion-icon>
+              Change Photo
+            </button>
+          </div>
+        </div>
+
+        <div class="photo-info">
+          <div class="info-item">
+            <span class="label">Photo uploaded</span>
+            <span class="value">✓</span>
+          </div>
+        </div>
+
+        <button type="button" class="remove-btn" (click)="removePhoto()">
+          <ion-icon name="trash"></ion-icon>
+          Remove Photo
+        </button>
+      </div>
+
+      <p class="section-helper" *ngIf="!photoUrl && formTouched">
+        Please upload a photo to continue
+      </p>
+    </div>
+
+    <!-- Step 3: Add Caption -->
+    <div class="form-section">
+      <div class="section-header">
+        <div class="step-badge">3</div>
+        <div class="section-info">
+          <h3>Add Caption</h3>
+          <p>Tell us about your creation</p>
+        </div>
+      </div>
+
+      <div class="textarea-wrapper">
+        <ion-textarea
+          [(ngModel)]="caption"
+          name="caption"
+          placeholder="Describe your creation, materials used, tips..."
+          rows="5"
+          maxlength="500"
+          class="caption-input"
+          (ionChange)="formTouched = true"
+        ></ion-textarea>
+        <span class="char-count">{{ caption.length }}/500</span>
+      </div>
+
+      <p
+        class="section-helper"
+        *ngIf="caption.trim().length === 0 && formTouched"
+      >
+        Please add a caption
+      </p>
+    </div>
+
+    <!-- Upload Progress -->
+    <div *ngIf="uploading" class="upload-progress">
+      <div class="progress-info">
+        <span>Uploading...</span>
+        <span class="progress-percent">{{ uploadProgress }}%</span>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" [style.width.%]="uploadProgress"></div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <ion-button
+        expand="block"
+        fill="outline"
+        type="button"
+        routerLink="/home"
+        class="cancel-btn"
+      >
+        Cancel
+      </ion-button>
+      <ion-button
+        expand="block"
+        type="submit"
+        [disabled]="uploading"
+        class="submit-btn"
+      >
+        <ion-spinner *ngIf="uploading" name="crescent"></ion-spinner>
+        <span *ngIf="!uploading">Upload & Submit</span>
+      </ion-button>
+    </div>
+  </form>
+</ion-content>

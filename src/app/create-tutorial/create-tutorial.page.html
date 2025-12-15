@@ -1,0 +1,263 @@
+<ion-header class="create-header">
+  <ion-toolbar class="header-toolbar">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()" class="back-btn">
+        <ion-icon name="arrowBack"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title class="header-title">Create Tutorial</ion-title>
+    <div class="header-accent"></div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="create-content">
+  <!-- Success State -->
+  <div *ngIf="success" class="success-overlay">
+    <div class="success-container">
+      <div class="success-icon-wrapper">
+        <ion-icon name="checkmarkCircle"></ion-icon>
+      </div>
+      <h2 class="success-title">Tutorial Published!</h2>
+      <p class="success-subtitle">Your content is now live and discoverable</p>
+      <div class="success-loader">
+        <div class="loader-dot"></div>
+        <div class="loader-dot"></div>
+        <div class="loader-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form State -->
+  <form *ngIf="!success" (ngSubmit)="submit()" class="create-form">
+    <!-- Error Banner -->
+    <div *ngIf="error && formTouched" class="error-banner">
+      <div class="error-icon">
+        <ion-icon name="alertCircle"></ion-icon>
+      </div>
+      <div class="error-content">
+        <strong>Error</strong>
+        <span>{{ error }}</span>
+      </div>
+    </div>
+
+    <!-- Tutorial Information Section -->
+    <div class="form-section">
+      <div class="section-header">
+        <div class="section-icon-badge">01</div>
+        <div class="section-info">
+          <h3 class="section-title">Tutorial Information</h3>
+          <p class="section-subtitle">Core details about your craft tutorial</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label required">Tutorial Title</label>
+        <div class="input-wrapper">
+          <ion-input
+            [(ngModel)]="title"
+            name="title"
+            placeholder="Cute Pom-Pom Bunny"
+            maxlength="100"
+            required
+            class="form-input-field"
+          ></ion-input>
+          <span class="char-counter">{{ title.length }}/100</span>
+        </div>
+        <div class="input-underline"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <div class="input-wrapper">
+          <ion-textarea
+            [(ngModel)]="description"
+            name="description"
+            placeholder="Tell creators what they'll learn and accomplish..."
+            rows="4"
+            maxlength="500"
+            class="form-input-field"
+          ></ion-textarea>
+          <span class="char-counter">{{ description.length }}/500</span>
+        </div>
+        <div class="input-underline"></div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label class="form-label required">YouTube URL</label>
+          <div class="input-wrapper">
+            <ion-input
+              [(ngModel)]="youtubeUrl"
+              name="youtubeUrl"
+              type="url"
+              placeholder="youtube.com/watch?v=..."
+              required
+              (ionChange)="onYoutubeUrlChange()"
+              class="form-input-field"
+            ></ion-input>
+          </div>
+          <div class="input-underline"></div>
+          <p class="hint-text">
+            <ion-icon name="informationCircle"></ion-icon>
+            Full YouTube URL required
+          </p>
+        </div>
+
+        <div class="form-group flex-1">
+          <label class="form-label">Estimated Time</label>
+          <div class="input-wrapper">
+            <ion-input
+              [(ngModel)]="estimatedTime"
+              name="estimatedTime"
+              placeholder="30 minutes"
+              maxlength="50"
+              class="form-input-field"
+            ></ion-input>
+          </div>
+          <div class="input-underline"></div>
+        </div>
+      </div>
+
+      <!-- YouTube Preview -->
+      <div *ngIf="youtubePreview" class="youtube-preview">
+        <label class="form-label">YouTube Thumbnail Preview</label>
+        <img
+          [src]="youtubePreview"
+          alt="YouTube thumbnail"
+          class="preview-img"
+        />
+        <p class="preview-hint">Automatically generated from your video</p>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label class="form-label">Difficulty Level</label>
+          <div class="select-wrapper">
+            <ion-select
+              [(ngModel)]="difficulty"
+              name="difficulty"
+              class="form-select"
+            >
+              <ion-select-option value="easy"
+                >Easy - Beginner</ion-select-option
+              >
+              <ion-select-option value="medium"
+                >Medium - Intermediate</ion-select-option
+              >
+              <ion-select-option value="hard"
+                >Hard - Advanced</ion-select-option
+              >
+            </ion-select>
+            <div class="select-arrow">
+              <ion-icon name="chevronDown"></ion-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Materials Section -->
+    <div class="form-section">
+      <div class="section-header">
+        <div class="section-icon-badge">02</div>
+        <div class="section-info">
+          <h3 class="section-title">Materials & Supplies</h3>
+          <p class="section-subtitle">
+            What crafters will need ({{ materialsCount }}/20)
+          </p>
+        </div>
+        <ion-button
+          type="button"
+          fill="solid"
+          size="small"
+          (click)="addMaterial()"
+          [disabled]="materials.length >= 20"
+          class="add-btn"
+        >
+          <ion-icon name="add" slot="start"></ion-icon>
+          Add Item
+        </ion-button>
+      </div>
+
+      <div *ngIf="materials.length === 0" class="empty-state">
+        <div class="empty-icon">
+          <ion-icon name="cube"></ion-icon>
+        </div>
+        <p class="empty-title">No materials yet</p>
+        <p class="empty-text">Add the supplies needed for this craft project</p>
+      </div>
+
+      <div class="materials-list" *ngIf="materials.length > 0">
+        <div
+          *ngFor="let material of materials; let i = index"
+          class="material-card"
+          [class.filled]="material.name || material.quantity"
+        >
+          <div class="material-number">{{ i + 1 }}</div>
+
+          <div class="material-inputs">
+            <div class="material-field">
+              <ion-input
+                [(ngModel)]="material.name"
+                [name]="'materialName' + i"
+                placeholder="Material name"
+                maxlength="50"
+                class="material-input"
+              ></ion-input>
+              <div class="field-underline"></div>
+            </div>
+
+            <div class="material-field">
+              <ion-input
+                [(ngModel)]="material.quantity"
+                [name]="'materialQty' + i"
+                placeholder="Quantity"
+                maxlength="50"
+                class="material-input"
+              ></ion-input>
+              <div class="field-underline"></div>
+            </div>
+          </div>
+
+          <ion-button
+            *ngIf="materials.length > 1"
+            type="button"
+            fill="clear"
+            color="medium"
+            (click)="removeMaterial(i)"
+            class="remove-btn"
+          >
+            <ion-icon name="trash"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+
+      <p class="section-footer" *ngIf="materials.length < 20">
+        <ion-icon name="information-circle"></ion-icon>
+        You can add up to 20 materials
+      </p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-section">
+      <ion-button
+        expand="block"
+        fill="outline"
+        type="button"
+        (click)="goBack()"
+        class="btn-secondary"
+      >
+        Cancel
+      </ion-button>
+      <ion-button
+        expand="block"
+        type="submit"
+        [disabled]="saving"
+        class="btn-primary"
+      >
+        <ion-spinner *ngIf="saving" name="crescent"></ion-spinner>
+        <span *ngIf="!saving">Publish Tutorial</span>
+      </ion-button>
+    </div>
+  </form>
+</ion-content>

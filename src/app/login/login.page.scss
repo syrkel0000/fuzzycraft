@@ -1,0 +1,390 @@
+:host {
+  --color-primary: #d97fbf;
+  --color-secondary: #f97316;
+  --color-error: #ef4444;
+  --color-text: #1f2937;
+  --color-text-light: #6b7280;
+  --color-bg: #fafafa;
+  --color-border: #e5e7eb;
+}
+
+.login-container {
+  --background: linear-gradient(135deg, #fff9f0 0%, #ffe8f5 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 1rem;
+  animation: fadeInBg 0.6s ease;
+}
+
+@keyframes fadeInBg {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.login-wrapper {
+  width: 100%;
+  max-width: 420px;
+  animation: slideUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Logo Section */
+.logo-section {
+  text-align: center;
+  margin-bottom: 2.5rem;
+  margin-top: 1.5rem;
+  animation: slideDown 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.logo-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  display: block;
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.logo-text {
+  font-size: clamp(2rem, 8vw, 2.5rem);
+  font-weight: 800;
+  color: var(--color-primary);
+  margin: 0 0 0.5rem 0;
+  letter-spacing: -0.5px;
+  font-family: "Poppins", sans-serif;
+}
+
+.tagline {
+  color: var(--color-text-light);
+  font-size: clamp(0.85rem, 2.5vw, 1rem);
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+/* Error Banner */
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 0.75rem;
+  margin-bottom: 1.5rem;
+  color: var(--color-error);
+  font-size: clamp(0.8rem, 2vw, 0.9rem);
+  animation: shake 0.5s ease;
+
+  ion-icon {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+/* Form */
+.login-form {
+  margin-bottom: 1.5rem;
+
+  .form-group {
+    margin-bottom: 1.25rem;
+    animation: fadeIn 0.5s ease forwards;
+    opacity: 0;
+
+    &:nth-child(1) {
+      animation-delay: 0.1s;
+    }
+    &:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    &:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.form-input {
+  --background: rgba(255, 255, 255, 0.95);
+  --border-color: #f0d9ef;
+  --padding-start: 0;
+  --padding-end: 0;
+  --inner-padding-start: 0;
+  --inner-padding-end: 0;
+  border: 1.5px solid #f0d9ef;
+  border-radius: 0.75rem;
+  padding: 0 1rem;
+  height: 3.5rem;
+  transition: all 0.3s ease;
+
+  &:focus-within {
+    --border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(217, 127, 191, 0.1);
+  }
+
+  ion-icon {
+    color: var(--color-primary);
+    margin-right: 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  ion-input {
+    color: var(--color-text);
+    font-size: 1rem;
+    font-family: inherit;
+
+    &::placeholder {
+      color: #b8a0b8;
+    }
+  }
+
+  ion-textarea {
+    color: var(--color-text);
+    font-size: 1rem;
+    font-family: inherit;
+    padding: 0.75rem 0;
+
+    &::placeholder {
+      color: #b8a0b8;
+    }
+  }
+
+  &.password-input {
+    display: flex;
+    align-items: center;
+    padding-right: 0.5rem;
+
+    ion-input {
+      flex: 1;
+    }
+
+    .password-toggle {
+      --background: transparent;
+      --border-radius: 50%;
+      --color: var(--color-primary);
+      --padding-start: 0.25rem;
+      --padding-end: 0.25rem;
+      margin: 0;
+      margin-left: auto;
+      height: 2.5rem;
+      width: 2.5rem;
+      min-width: 2.5rem;
+
+      ion-icon {
+        font-size: 1.25rem !important;
+        color: var(--color-primary) !important;
+      }
+
+      &:active {
+        opacity: 0.7;
+      }
+    }
+  }
+}
+
+/* Submit Button */
+.submit-btn {
+  --background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-secondary) 100%
+  );
+  --color: white;
+  --border-radius: 0.75rem;
+  height: 3.5rem;
+  font-size: clamp(0.95rem, 2.5vw, 1rem);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin-bottom: 1.5rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(217, 127, 191, 0.3);
+
+  &:not(:disabled) {
+    &:active {
+      box-shadow: 0 2px 6px rgba(217, 127, 191, 0.4);
+      transform: scale(0.98);
+    }
+
+    &:hover {
+      box-shadow: 0 6px 16px rgba(217, 127, 191, 0.4);
+    }
+  }
+
+  &:disabled {
+    --background: #e5b3d1;
+    opacity: 0.7;
+  }
+
+  ion-spinner {
+    margin-right: 0.5rem;
+  }
+}
+
+/* Divider */
+.divider {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  color: var(--color-text-light);
+  font-size: clamp(0.85rem, 2vw, 0.95rem);
+  font-weight: 500;
+}
+
+/* Toggle Button */
+.toggle-btn {
+  --border-color: var(--color-primary);
+  --border-width: 2px;
+  --color: var(--color-primary);
+  --background: transparent;
+  height: 3.5rem;
+  font-size: clamp(0.95rem, 2.5vw, 1rem);
+  font-weight: 700;
+  border-radius: 0.75rem;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+
+  &:active {
+    --background: rgba(217, 127, 191, 0.1);
+    transform: scale(0.98);
+  }
+
+  &:hover:not(:disabled) {
+    --background: rgba(217, 127, 191, 0.08);
+  }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .login-container {
+    padding: 0.75rem;
+  }
+
+  .login-wrapper {
+    max-width: 100%;
+  }
+
+  .logo-section {
+    margin-bottom: 2rem;
+    margin-top: 1rem;
+  }
+
+  .logo-text {
+    font-size: 2rem;
+  }
+
+  .form-input {
+    height: 3rem;
+    padding: 0 0.75rem;
+  }
+
+  .submit-btn {
+    height: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .toggle-btn {
+    height: 3rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .logo-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .logo-text {
+    font-size: 1.75rem;
+  }
+
+  .tagline {
+    font-size: 0.8rem;
+  }
+
+  .login-form .form-group {
+    margin-bottom: 1rem;
+  }
+
+  .form-input {
+    height: 2.75rem;
+    padding: 0 0.5rem;
+
+    ion-icon {
+      font-size: 1rem;
+      margin-right: 0.5rem;
+    }
+  }
+
+  .error-banner {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+
+    ion-icon {
+      font-size: 1rem;
+    }
+  }
+}
+
+/* Tablet */
+@media (min-width: 768px) {
+  .login-wrapper {
+    max-width: 480px;
+  }
+}

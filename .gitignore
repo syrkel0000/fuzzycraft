@@ -68,3 +68,11 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+
+node_modules/
+.env
+.env.local
+.env.production
+npm-debug.log
+.DS_Store

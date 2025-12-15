@@ -1,0 +1,159 @@
+<ion-header class="admin-header">
+  <ion-toolbar>
+    <ion-title class="header-title">Shop Management</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="admin-content">
+  <div class="admin-container">
+    <div class="tab-header">
+      <h2>Manage Products</h2>
+      <ion-button (click)="openAddForm()" class="add-btn">
+        <ion-icon name="add" slot="start"></ion-icon>
+        Add Product
+      </ion-button>
+    </div>
+
+    <ion-spinner *ngIf="loading" color="danger"></ion-spinner>
+
+    <div *ngIf="!loading && products.length === 0" class="empty-state">
+      <ion-icon name="image"></ion-icon>
+      <p>No products yet</p>
+      <ion-button fill="outline" (click)="openAddForm()"
+        >Add First Product</ion-button
+      >
+    </div>
+
+    <div *ngIf="!loading && products.length > 0" class="products-table">
+      <div class="table-header">
+        <div class="col-title">Product</div>
+        <div class="col-price">Price</div>
+        <div class="col-category">Category</div>
+        <div class="col-actions">Actions</div>
+      </div>
+
+      <div *ngFor="let product of products" class="table-row">
+        <div class="col-title">
+          <div class="product-cell">
+            <img [src]="product.image" [alt]="product.title" />
+            <div class="product-text">
+              <h4>{{ product.title }}</h4>
+              <p>{{ product.description }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-price">
+          <span class="price">₱{{ product.price }}</span>
+        </div>
+        <div class="col-category">
+          <span class="category-badge">{{ product.category }}</span>
+        </div>
+        <div class="col-actions">
+          <ion-button
+            color="primary"
+            size="small"
+            (click)="openEditForm(product)"
+          >
+            <ion-icon name="pencil"></ion-icon>
+          </ion-button>
+          <ion-button
+            color="danger"
+            size="small"
+            (click)="deleteProduct(product)"
+          >
+            <ion-icon name="trash"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Modal -->
+  <div *ngIf="showAddForm" class="modal-overlay" (click)="closeForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingProduct ? 'Edit Product' : 'Add New Product' }}</h2>
+        <ion-button fill="clear" (click)="closeForm()"
+          ><ion-icon name="close"></ion-icon
+        ></ion-button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Product Title *</label>
+          <ion-input
+            [(ngModel)]="formData.title"
+            placeholder="Enter product title"
+          ></ion-input>
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <ion-textarea
+            [(ngModel)]="formData.description"
+            placeholder="Enter description"
+            rows="3"
+          ></ion-textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Price (₱) *</label>
+            <ion-input
+              [(ngModel)]="formData.price"
+              type="number"
+              placeholder="0.00"
+            ></ion-input>
+          </div>
+          <div class="form-group">
+            <label>Category *</label>
+            <select [(ngModel)]="formData.category" class="category-select">
+              <option *ngFor="let cat of categories" [value]="cat">
+                {{ cat | titlecase }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Shopee Link *</label>
+          <ion-input
+            [(ngModel)]="formData.shopeeLink"
+            type="url"
+            placeholder="https://shopee.ph/..."
+          ></ion-input>
+        </div>
+
+        <div class="form-group">
+          <label>Product Image *</label>
+          <div class="image-upload">
+            <input
+              type="file"
+              accept="image/*"
+              (change)="onFileSelected($event)"
+              #fileInput
+            />
+            <ion-button
+              expand="block"
+              fill="outline"
+              (click)="fileInput.click()"
+            >
+              <ion-icon name="image" slot="start"></ion-icon>
+              Choose Image
+            </ion-button>
+            <div *ngIf="formData.image" class="image-preview">
+              <img [src]="formData.image" alt="Preview" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <ion-button fill="outline" (click)="closeForm()">Cancel</ion-button>
+        <ion-button color="primary" (click)="submitForm()"
+          >{{ editingProduct ? 'Update' : 'Add' }} Product</ion-button
+        >
+      </div>
+    </div>
+  </div>
+</ion-content>

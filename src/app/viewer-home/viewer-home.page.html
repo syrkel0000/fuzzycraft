@@ -1,0 +1,190 @@
+<ion-header class="viewer-header">
+  <ion-toolbar class="header-toolbar">
+    <div class="header-content">
+      <div class="header-branding">
+        <div class="logo-icon">🧶</div>
+        <ion-title class="header-title">Fuzzy Craft</ion-title>
+      </div>
+      <div class="header-user">
+        <span class="username">{{ currentUser?.username }}</span>
+        <ion-button
+          fill="clear"
+          (click)="logout()"
+          class="logout-btn"
+          size="small"
+        >
+          <ion-icon name="logOut"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="viewer-content">
+  <!-- Greeting Section -->
+  <div class="greeting-section">
+    <h2 class="greeting-title">Hello, {{ currentUser?.username }}! 👋</h2>
+    <p class="greeting-subtitle">
+      Discover creative tutorials and share your crafts
+    </p>
+  </div>
+
+  <!-- Segment Buttons -->
+  <div class="segment-container">
+    <ion-segment [(ngModel)]="selectedSegment" class="custom-segment">
+      <ion-segment-button value="tutorials" class="segment-button">
+        <ion-icon name="home" slot="start"></ion-icon>
+        <span>Tutorials</span>
+      </ion-segment-button>
+      <ion-segment-button value="gallery" class="segment-button">
+        <ion-icon name="images" slot="start"></ion-icon>
+        <span>Uploads</span>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <!-- Tutorials Tab -->
+  <div *ngIf="selectedSegment === 'tutorials'" class="tutorials-section">
+    <!-- Search & Filter Header -->
+    <div class="search-filter-bar">
+      <div class="search-box">
+        <ion-icon name="search" class="search-icon"></ion-icon>
+        <ion-input
+          [(ngModel)]="searchQuery"
+          (ionChange)="onSearchChange()"
+          placeholder="Search tutorials..."
+          class="search-input"
+        ></ion-input>
+      </div>
+
+      <div class="filter-dropdown">
+        <ion-icon name="filter" class="filter-icon"></ion-icon>
+        <select
+          [(ngModel)]="selectedDifficulty"
+          (change)="onDifficultyChange()"
+          class="difficulty-select"
+        >
+          <option
+            *ngFor="let filter of difficultyFilters"
+            [value]="filter.value"
+          >
+            {{ filter.label }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-container">
+      <ion-spinner color="primary"></ion-spinner>
+      <p>Loading amazing tutorials...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && filteredTutorials.length === 0" class="empty-state">
+      <ion-icon name="home"></ion-icon>
+      <h3>No tutorials found</h3>
+      <p>Try adjusting your filters or search terms</p>
+    </div>
+
+    <!-- Tutorials Grid -->
+    <div
+      *ngIf="!loading && filteredTutorials.length > 0"
+      class="tutorials-grid"
+    >
+      <div
+        *ngFor="let tutorial of filteredTutorials; let i = index"
+        class="tutorial-card"
+        [style.animation-delay]="i * 0.05 + 's'"
+      >
+        <div class="card-image-container">
+          <ion-img [src]="tutorial.displayImage" class="card-image"></ion-img>
+          <div class="card-overlay">
+            <ion-button
+              fill="clear"
+              size="small"
+              (click)="viewTutorial(tutorial._id)"
+              class="play-btn"
+            >
+              <ion-icon name="eye"></ion-icon>
+            </ion-button>
+          </div>
+
+          <span
+            class="difficulty-badge"
+            [ngClass]="'difficulty-' + tutorial.difficulty"
+          >
+            {{ tutorial.difficulty | uppercase }}
+          </span>
+        </div>
+
+        <div class="card-content">
+          <h3 class="card-title">{{ tutorial.title }}</h3>
+          <p class="card-description">{{ tutorial.description }}</p>
+
+          <div class="card-meta">
+            <div class="meta-item">
+              <ion-icon name="eye"></ion-icon>
+              <span>{{ tutorial.views }}</span>
+            </div>
+            <div class="meta-item" *ngIf="tutorial.estimatedTime">
+              <ion-icon name="time"></ion-icon>
+              <span>{{ tutorial.estimatedTime }}</span>
+            </div>
+          </div>
+
+          <ion-button
+            expand="block"
+            (click)="viewTutorial(tutorial._id)"
+            class="view-btn"
+          >
+            View Tutorial
+          </ion-button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && filteredTutorials.length > 0" class="load-more">
+      <p>{{ filteredTutorials.length }} tutorials available</p>
+    </div>
+  </div>
+
+  <!-- Gallery Tab -->
+  <div *ngIf="selectedSegment === 'gallery'" class="gallery-section">
+    <div class="gallery-hero">
+      <div class="hero-content">
+        <h2>Showcase Your Work</h2>
+        <p>Share your creative projects with the community</p>
+      </div>
+    </div>
+
+    <div class="gallery-actions">
+      <ion-button
+        expand="block"
+        (click)="uploadPhoto()"
+        class="upload-btn primary"
+      >
+        <ion-icon name="cloudUpload" slot="start"></ion-icon>
+        Upload Your Creation
+      </ion-button>
+      <ion-button
+        expand="block"
+        (click)="viewGallery()"
+        class="upload-btn secondary"
+      >
+        <ion-icon name="images" slot="start"></ion-icon>
+        View Community Gallery
+      </ion-button>
+    </div>
+
+    <div class="gallery-info">
+      <h3>Gallery Guidelines</h3>
+      <ul>
+        <li>Share high-quality photos of your completed projects</li>
+        <li>Include a brief description of your creation</li>
+        <li>Tag the tutorial you followed</li>
+        <li>Wait for admin approval before publishing</li>
+      </ul>
+    </div>
+  </div>
+</ion-content>

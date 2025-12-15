@@ -1,0 +1,569 @@
+<ion-header class="admin-header">
+  <ion-toolbar>
+    <ion-title class="header-title">Fuzzy Craft Admin</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        (click)="activeTab === 'dashboard' ? doRefresh($event) : null"
+        class="refresh-btn"
+        *ngIf="activeTab === 'dashboard'"
+      >
+        <ion-icon name="refresh" [class.spinning]="refreshing"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="admin-content">
+  <ion-refresher
+    slot="fixed"
+    (ionRefresh)="doRefresh($event)"
+    *ngIf="activeTab === 'dashboard'"
+  >
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Dashboard Tab -->
+  <div *ngIf="activeTab === 'dashboard'" class="dashboard-container">
+    <div class="admin-welcome">
+      <p>Welcome back, <strong>{{ adminUser?.username }}</strong></p>
+      <small>Your admin dashboard</small>
+    </div>
+
+    <div class="stats-grid">
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-icon tutorials">
+            <ion-icon name="document"></ion-icon>
+          </div>
+          <p class="stat-label">Total Tutorials</p>
+          <h2 class="stat-value">{{ dashboardStats.totalTutorials }}</h2>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-icon pending">
+            <ion-icon name="alertCircle"></ion-icon>
+          </div>
+          <p class="stat-label">Pending</p>
+          <h2 class="stat-value">{{ dashboardStats.pendingApprovals }}</h2>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-icon approved">
+            <ion-icon name="checkmark"></ion-icon>
+          </div>
+          <p class="stat-label">Approved</p>
+          <h2 class="stat-value">{{ dashboardStats.approvedPhotos }}</h2>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="stat-card">
+        <ion-card-content>
+          <div class="stat-icon total">
+            <ion-icon name="images"></ion-icon>
+          </div>
+          <p class="stat-label">Total Photos</p>
+          <h2 class="stat-value">{{ dashboardStats.totalPhotos }}</h2>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div class="quick-actions">
+      <h3>Quick Actions</h3>
+      <ion-button
+        expand="block"
+        (click)="addTutorial()"
+        class="action-btn primary"
+      >
+        <ion-icon name="add" slot="start"></ion-icon>
+        Create New Tutorial
+      </ion-button>
+      <ion-button
+        expand="block"
+        (click)="activeTab = 'photos'"
+        class="action-btn secondary"
+      >
+        <ion-icon name="images" slot="start"></ion-icon>
+        Review Pending Photos ({{ dashboardStats.pendingApprovals }})
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Tutorials Tab -->
+  <div *ngIf="activeTab === 'tutorials'" class="tutorials-container">
+    <div class="tab-header">
+      <h2>Manage Tutorials</h2>
+      <ion-button (click)="addTutorial()" class="add-btn">
+        <ion-icon name="add" slot="start"></ion-icon>
+        New
+      </ion-button>
+    </div>
+
+    <ion-spinner
+      *ngIf="loading"
+      color="danger"
+      class="ion-margin"
+    ></ion-spinner>
+
+    <div *ngIf="!loading && tutorials.length === 0" class="empty-state">
+      <ion-icon name="document"></ion-icon>
+      <p>No tutorials yet</p>
+      <ion-button fill="outline" (click)="addTutorial()"
+        >Create First Tutorial</ion-button
+      >
+    </div>
+
+    <div *ngIf="!loading && tutorials.length > 0" class="tutorials-list">
+      <ion-card *ngFor="let tutorial of tutorials" class="tutorial-card">
+        <ion-card-content>
+          <div class="tutorial-header">
+            <div class="tutorial-info">
+              <h3>{{ tutorial.title }}</h3>
+              <p class="description">{{ tutorial.description }}</p>
+              <div class="tutorial-meta">
+                <span class="difficulty" [ngClass]="tutorial.difficulty"
+                  >{{ tutorial.difficulty }}</span
+                >
+                <span class="views"
+                  ><ion-icon name="eye"></ion-icon> {{ tutorial.views }}
+                  views</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="tutorial-actions">
+            <ion-button
+              fill="solid"
+              color="primary"
+              size="small"
+              (click)="editTutorial(tutorial)"
+            >
+              <ion-icon name="pencil" slot="start"></ion-icon>
+              Edit
+            </ion-button>
+            <ion-button
+              fill="solid"
+              color="danger"
+              size="small"
+              (click)="deleteTutorial(tutorial)"
+            >
+              <ion-icon name="trash" slot="start"></ion-icon>
+              Delete
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+
+  <!-- Photos Tab - Improved -->
+  <div *ngIf="activeTab === 'photos'" class="photos-container">
+    <div class="tab-header">
+      <h2>Photo Management</h2>
+      <span class="badge" *ngIf="pendingPhotos.length > 0"
+        >{{ pendingPhotos.length }} pending</span
+      >
+    </div>
+
+    <ion-spinner
+      *ngIf="loading"
+      color="danger"
+      class="ion-margin"
+    ></ion-spinner>
+
+    <div
+      *ngIf="!loading && pendingPhotos.length === 0 && approvedPhotos.length === 0"
+      class="empty-state"
+    >
+      <ion-icon name="checkmark"></ion-icon>
+      <p>No photos yet!</p>
+      <small>Photos will appear here when users upload</small>
+    </div>
+
+    <!-- Pending Photos Section -->
+    <div *ngIf="!loading && pendingPhotos.length > 0" class="photos-section">
+      <h3 class="section-title">Pending Approval</h3>
+      <div class="photos-grid">
+        <ion-card *ngFor="let photo of pendingPhotos" class="photo-card">
+          <div class="photo-image">
+            <ion-img [src]="photo.photoUrl"></ion-img>
+            <span class="badge pending">Pending</span>
+          </div>
+          <ion-card-content>
+            <div class="photo-info">
+              <h4>{{ photo.tutorial.title }}</h4>
+              <p class="user">
+                <strong>{{ photo.uploadedBy.username }}</strong>
+              </p>
+              <p *ngIf="photo.caption" class="caption">{{ photo.caption }}</p>
+            </div>
+            <div class="photo-actions">
+              <ion-button
+                expand="block"
+                color="success"
+                size="small"
+                (click)="approvePhoto(photo)"
+              >
+                <ion-icon name="checkmark" slot="start"></ion-icon>
+                Approve
+              </ion-button>
+              <ion-button
+                expand="block"
+                color="danger"
+                size="small"
+                fill="outline"
+                (click)="rejectPhoto(photo)"
+              >
+                <ion-icon name="close" slot="start"></ion-icon>
+                Reject
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+
+    <!-- Approved Photos Section -->
+    <div *ngIf="!loading && approvedPhotos.length > 0" class="photos-section">
+      <h3 class="section-title">
+        Approved Photos ({{ approvedPhotos.length }})
+      </h3>
+      <div class="photos-grid">
+        <ion-card
+          *ngFor="let photo of approvedPhotos"
+          class="photo-card approved"
+        >
+          <div class="photo-image">
+            <ion-img [src]="photo.photoUrl"></ion-img>
+            <span class="badge approved-badge">Approved</span>
+          </div>
+          <ion-card-content>
+            <div class="photo-info">
+              <h4>{{ photo.tutorial.title }}</h4>
+              <p class="user">
+                <strong>{{ photo.uploadedBy.username }}</strong>
+              </p>
+              <p *ngIf="photo.caption" class="caption">{{ photo.caption }}</p>
+            </div>
+            <div class="photo-actions-approved">
+              <ion-button
+                expand="block"
+                fill="outline"
+                size="small"
+                (click)="viewPhoto(photo)"
+              >
+                <ion-icon name="eye" slot="start"></ion-icon>
+                View
+              </ion-button>
+              <ion-button
+                expand="block"
+                color="danger"
+                size="small"
+                fill="outline"
+                (click)="deletePhoto(photo)"
+              >
+                <ion-icon name="trash" slot="start"></ion-icon>
+                Delete
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop Tab -->
+  <div *ngIf="activeTab === 'shop'" class="shop-container">
+    <div class="shop-header-section">
+      <div class="shop-header-top">
+        <div class="shop-title">
+          <h2>Shop Products</h2>
+          <span class="product-count">{{ products.length }} items</span>
+        </div>
+        <button class="add-product-btn" (click)="openAddForm()">
+          <ion-icon name="add"></ion-icon>
+        </button>
+      </div>
+
+      <div class="search-container">
+        <div class="search-box">
+          <ion-icon name="search" class="search-icon"></ion-icon>
+          <input
+            type="text"
+            placeholder="Search products..."
+            [(ngModel)]="searchQuery"
+            class="search-input"
+          />
+          <button
+            *ngIf="searchQuery"
+            class="clear-search"
+            (click)="searchQuery = ''"
+          >
+            <ion-icon name="close"></ion-icon>
+          </button>
+        </div>
+        <button
+          class="filter-btn"
+          [class.active]="showFilters"
+          (click)="toggleFilters()"
+        >
+          <ion-icon name="funnel"></ion-icon>
+        </button>
+      </div>
+
+      <div class="filter-chips" *ngIf="showFilters">
+        <button
+          class="filter-chip"
+          [class.active]="filterCategory === 'all'"
+          (click)="setFilter('all')"
+        >
+          All
+        </button>
+        <button
+          *ngFor="let cat of categories"
+          class="filter-chip"
+          [class.active]="filterCategory === cat"
+          (click)="setFilter(cat)"
+        >
+          {{ cat }}
+        </button>
+        <button
+          class="filter-chip clear"
+          *ngIf="filterCategory !== 'all'"
+          (click)="clearFilters()"
+        >
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="shopLoading" class="loading-container">
+      <ion-spinner color="danger"></ion-spinner>
+      <p>Loading products...</p>
+    </div>
+
+    <div *ngIf="!shopLoading && products.length === 0" class="empty-state-shop">
+      <div class="empty-icon">
+        <ion-icon name="bag"></ion-icon>
+      </div>
+      <h3>No products yet</h3>
+      <p>Start adding products to your shop</p>
+      <button class="empty-action-btn" (click)="openAddForm()">
+        <ion-icon name="add"></ion-icon>
+        Add First Product
+      </button>
+    </div>
+
+    <div
+      *ngIf="!shopLoading && filteredProducts.length > 0"
+      class="products-grid-meta"
+    >
+      <div class="product-card-meta" *ngFor="let product of filteredProducts">
+        <div class="product-image-container">
+          <img
+            [src]="product.image"
+            [alt]="product.title"
+            class="product-image"
+          />
+          <div class="product-overlay">
+            <button class="overlay-btn edit" (click)="openEditForm(product)">
+              <ion-icon name="pencil"></ion-icon>
+            </button>
+            <button class="overlay-btn delete" (click)="deleteProduct(product)">
+              <ion-icon name="trash"></ion-icon>
+            </button>
+          </div>
+        </div>
+        <div class="product-details">
+          <div class="product-header-meta">
+            <h4 class="product-title">{{ product.title }}</h4>
+            <span class="product-category-badge">{{ product.category }}</span>
+          </div>
+          <p class="product-description" *ngIf="product.description">
+            {{ product.description }}
+          </p>
+          <div class="product-footer-meta">
+            <span class="product-price-meta">₱{{ product.price }}</span>
+            <a [href]="product.shopeeLink" target="_blank" class="shopee-link">
+              View on Shopee
+              <ion-icon name="arrow-forward"></ion-icon>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      *ngIf="!shopLoading && products.length > 0 && filteredProducts.length === 0"
+      class="no-results"
+    >
+      <ion-icon name="search"></ion-icon>
+      <h3>No products found</h3>
+      <p>Try adjusting your filters or search query</p>
+      <button class="clear-filters-btn" (click)="clearFilters()">
+        Clear Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div *ngIf="showAddForm" class="modal-overlay-meta" (click)="closeForm()">
+    <div class="modal-container-meta" (click)="$event.stopPropagation()">
+      <div class="modal-header-meta">
+        <div class="modal-title-section">
+          <h3>{{ editingProduct ? 'Edit Product' : 'Add New Product' }}</h3>
+          <p class="modal-subtitle">Fill in the details below</p>
+        </div>
+        <button class="close-btn-meta" (click)="closeForm()">
+          <ion-icon name="close"></ion-icon>
+        </button>
+      </div>
+
+      <div class="modal-body-meta">
+        <div class="form-section">
+          <label class="form-label">Product Image *</label>
+          <div class="image-upload-area">
+            <input
+              type="file"
+              accept="image/*"
+              (change)="onFileSelected($event)"
+              #fileInput
+              hidden
+            />
+            <div
+              *ngIf="!formData.image"
+              class="upload-placeholder"
+              (click)="fileInput.click()"
+            >
+              <ion-icon name="image"></ion-icon>
+              <p>Click to upload image</p>
+              <span>PNG, JPG up to 5MB</span>
+            </div>
+            <div *ngIf="formData.image" class="image-preview-meta">
+              <img [src]="formData.image" alt="Preview" />
+              <button class="change-image-btn" (click)="fileInput.click()">
+                <ion-icon name="pencil"></ion-icon>
+                Change
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <label class="form-label">Product Title *</label>
+          <input
+            type="text"
+            class="form-input-meta"
+            [(ngModel)]="formData.title"
+            placeholder="Enter product name"
+          />
+        </div>
+
+        <div class="form-section">
+          <label class="form-label">Description</label>
+          <textarea
+            class="form-textarea-meta"
+            [(ngModel)]="formData.description"
+            placeholder="Describe your product..."
+            rows="3"
+          ></textarea>
+        </div>
+
+        <div class="form-row-meta">
+          <div class="form-section">
+            <label class="form-label">Price (₱) *</label>
+            <input
+              type="number"
+              class="form-input-meta"
+              [(ngModel)]="formData.price"
+              placeholder="0.00"
+            />
+          </div>
+          <div class="form-section">
+            <label class="form-label">Category *</label>
+            <select class="form-select-meta" [(ngModel)]="formData.category">
+              <option *ngFor="let cat of categories" [value]="cat">
+                {{ cat | titlecase }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <label class="form-label">Shopee Link *</label>
+          <input
+            type="url"
+            class="form-input-meta"
+            [(ngModel)]="formData.shopeeLink"
+            placeholder="https://shopee.ph/..."
+          />
+        </div>
+
+        <div class="form-section">
+          <label class="form-label-inline">
+            <input
+              type="checkbox"
+              class="form-checkbox"
+              [(ngModel)]="formData.inStock"
+            />
+            <span>In Stock</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer-meta">
+        <button class="btn-meta btn-cancel-meta" (click)="closeForm()">
+          Cancel
+        </button>
+        <button class="btn-meta btn-submit-meta" (click)="submitForm()">
+          {{ editingProduct ? 'Update Product' : 'Add Product' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+<!-- Footer Navigation -->
+<ion-footer class="admin-footer">
+  <div class="footer-nav">
+    <button
+      class="nav-btn"
+      [class.active]="activeTab === 'dashboard'"
+      (click)="activeTab = 'dashboard'"
+    >
+      <ion-icon name="home"></ion-icon>
+      <span>Dashboard</span>
+    </button>
+    <button
+      class="nav-btn"
+      [class.active]="activeTab === 'tutorials'"
+      (click)="activeTab = 'tutorials'"
+    >
+      <ion-icon name="document"></ion-icon>
+      <span>Tutorials</span>
+    </button>
+    <button
+      class="nav-btn"
+      [class.active]="activeTab === 'photos'"
+      (click)="activeTab = 'photos'"
+    >
+      <ion-icon name="images"></ion-icon>
+      <span>Photos</span>
+    </button>
+    <button
+      class="nav-btn"
+      [class.active]="activeTab === 'shop'"
+      (click)="onShopTabClick()"
+    >
+      <ion-icon name="bag"></ion-icon>
+      <span>Shop</span>
+    </button>
+    <button class="nav-btn" (click)="logout()">
+      <ion-icon name="power"></ion-icon>
+      <span>Logout</span>
+    </button>
+  </div>
+</ion-footer>

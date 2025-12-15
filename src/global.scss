@@ -34,4 +34,69 @@
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+@import "@ionic/angular/css/palettes/dark.system.css";
+
+/* ========================================
+   MOBILE DEVICE SAFE AREA FIXES
+   ======================================== */
+
+// Fix for notches, rounded corners, and status bars
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+// Safe area insets for all ion-content
+ion-content {
+  --padding-top: env(safe-area-inset-top);
+  --padding-bottom: calc(
+    env(safe-area-inset-bottom) + 60px
+  ); // 60px for tab bar
+  --padding-start: env(safe-area-inset-left);
+  --padding-end: env(safe-area-inset-right);
+}
+
+// Safe area for headers
+ion-header {
+  padding-top: env(safe-area-inset-top);
+}
+
+// Safe area for toolbars
+ion-toolbar {
+  --padding-top: env(safe-area-inset-top);
+  --padding-bottom: 0;
+}
+
+// Prevent content from going under status bar
+app-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding-top: env(safe-area-inset-top);
+}
+
+// Fix for keyboard pushing content
+ion-app {
+  width: 100%;
+  height: 100%;
+}
+
+// Ensure router outlet fills space properly
+ion-router-outlet {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+// Fix for fixed position elements
+[style*="position: fixed"] {
+  top: env(safe-area-inset-top);
+}

@@ -1,0 +1,175 @@
+<ion-header class="detail-header">
+  <ion-toolbar class="header-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" class="back-btn"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="header-title">Tutorial Details</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="shareTutorial()" class="share-btn">
+        <ion-icon name="share"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="detail-content">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner color="primary"></ion-spinner>
+    <p>Loading tutorial...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-banner">
+    <ion-icon name="alertCircle"></ion-icon>
+    <span>{{ error }}</span>
+  </div>
+
+  <!-- Tutorial Content -->
+  <div *ngIf="!loading && tutorial" class="tutorial-container">
+    <!-- Video Section -->
+    <div class="video-wrapper">
+      <div class="video-container">
+        <iframe
+          [src]="videoUrl"
+          class="video-frame"
+          frameborder="0"
+          allowfullscreen
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          loading="lazy"
+          title="Tutorial Video"
+        ></iframe>
+      </div>
+      <div class="video-info">
+        <small>Tutorial Video</small>
+      </div>
+    </div>
+
+    <!-- Tutorial Info Card -->
+    <ion-card class="info-card">
+      <ion-card-content>
+        <!-- Header Section -->
+        <div class="header-section">
+          <div class="title-group">
+            <h1 class="tutorial-title">{{ tutorial.title }}</h1>
+            <div class="badge-row">
+              <span
+                class="difficulty"
+                [ngClass]="'difficulty-' + tutorial.difficulty"
+              >
+                {{ tutorial.difficulty | uppercase }}
+              </span>
+              <span class="views-badge">
+                <ion-icon name="eye"></ion-icon>
+                {{ tutorial.views | number }} views
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <p class="description" *ngIf="tutorial.description">
+          {{ tutorial.description }}
+        </p>
+
+        <!-- Metadata -->
+        <div
+          class="metadata-section"
+          *ngIf="tutorial.estimatedTime || tutorial.createdBy"
+        >
+          <div *ngIf="tutorial.estimatedTime" class="meta-item">
+            <ion-icon name="time"></ion-icon>
+            <span>{{ tutorial.estimatedTime }}</span>
+          </div>
+          <div *ngIf="tutorial.createdBy" class="meta-item">
+            <ion-icon name="person"></ion-icon>
+            <span>{{ tutorial.createdBy.username }}</span>
+          </div>
+        </div>
+
+        <!-- Materials Section -->
+        <div
+          *ngIf="tutorial.materials && tutorial.materials.length > 0"
+          class="materials-section"
+        >
+          <div class="section-header">
+            <h3>
+              <ion-icon name="list"></ion-icon>
+              Materials Needed
+            </h3>
+            <span class="count">{{ tutorial.materials.length }}</span>
+          </div>
+
+          <div class="materials-list">
+            <div
+              *ngFor="let material of tutorial.materials; let i = index"
+              class="material-item"
+            >
+              <div class="material-number">{{ i + 1 }}</div>
+              <div class="material-info">
+                <h4>{{ material.name }}</h4>
+                <p *ngIf="material.quantity">{{ material.quantity }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <div class="action-buttons">
+          <ion-button expand="block" (click)="uploadPhoto()" class="upload-btn">
+            <ion-icon name="cloudUpload" slot="start"></ion-icon>
+            Share Your Creation
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Community Creations Section -->
+    <div class="community-section">
+      <div *ngIf="filteredPhotos.length > 0">
+        <div class="section-header-large">
+          <h2>
+            <ion-icon name="images"></ion-icon>
+            Community Creations
+          </h2>
+          <span class="badge">{{ filteredPhotos.length }}</span>
+        </div>
+
+        <div class="creations-grid">
+          <div *ngFor="let photo of filteredPhotos" class="creation-card">
+            <div class="creation-image">
+              <ion-img [src]="photo.photoUrl" loading="lazy"></ion-img>
+              <div class="image-overlay">
+                <span class="creator-name"
+                  >{{ photo.uploadedBy.username }}</span
+                >
+              </div>
+            </div>
+            <div class="creation-content">
+              <p class="caption">{{ photo.caption }}</p>
+              <small class="submitted-by">
+                by <strong>{{ photo.uploadedBy.username }}</strong>
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="filteredPhotos.length === 0" class="empty-state">
+        <div class="empty-icon">
+          <ion-icon name="images"></ion-icon>
+        </div>
+        <h3>Be the First!</h3>
+        <p>Share your creation and inspire others</p>
+        <ion-button fill="outline" (click)="uploadPhoto()" class="empty-cta">
+          Upload Now
+        </ion-button>
+      </div>
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,98 @@
+<ion-content class="login-container">
+  <div class="login-wrapper">
+    <!-- Logo Section -->
+    <div class="logo-section">
+      <div class="logo-icon">🧶</div>
+      <h1 class="logo-text">Fuzzy Craft</h1>
+      <p class="tagline">Create, Share & Inspire</p>
+    </div>
+
+    <!-- Error Banner -->
+    <div *ngIf="error" class="error-banner">
+      <ion-icon name="alertCircle"></ion-icon>
+      <span>{{ error }}</span>
+    </div>
+
+    <!-- Form -->
+    <form (ngSubmit)="submit()" class="login-form">
+      <!-- Username Field (Register Only) -->
+      <div *ngIf="!isLogin" class="form-group">
+        <ion-item class="form-input">
+          <ion-icon name="person" slot="start"></ion-icon>
+          <ion-input
+            [(ngModel)]="username"
+            name="username"
+            placeholder="Username"
+            type="text"
+          ></ion-input>
+        </ion-item>
+      </div>
+
+      <!-- Email Field -->
+      <div class="form-group">
+        <ion-item class="form-input">
+          <ion-icon name="mail" slot="start"></ion-icon>
+          <ion-input
+            [(ngModel)]="email"
+            name="email"
+            placeholder="Email address"
+            type="email"
+            inputmode="email"
+          ></ion-input>
+        </ion-item>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <ion-item class="form-input password-input">
+          <ion-icon name="lock-open" slot="start"></ion-icon>
+          <ion-input
+            [(ngModel)]="password"
+            name="password"
+            [type]="showPassword ? 'text' : 'password'"
+            placeholder="Password"
+            autocomplete="off"
+          ></ion-input>
+          <ion-button
+            fill="clear"
+            slot="end"
+            (click)="showPassword = !showPassword"
+            type="button"
+            class="password-toggle"
+          >
+            <ion-icon [name]="showPassword ? 'eyeOff' : 'eye'"></ion-icon>
+          </ion-button>
+        </ion-item>
+      </div>
+
+      <!-- Submit Button -->
+      <ion-button
+        expand="block"
+        type="submit"
+        [disabled]="loading"
+        class="submit-btn"
+      >
+        <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+        <span *ngIf="!loading"
+          >{{ isLogin ? 'Sign In' : 'Create Account' }}</span
+        >
+      </ion-button>
+    </form>
+
+    <!-- Divider -->
+    <div class="divider">
+      {{ isLogin ? "Don't have an account?" : 'Already have an account?' }}
+    </div>
+
+    <!-- Toggle Button -->
+    <ion-button
+      expand="block"
+      fill="outline"
+      (click)="toggleMode()"
+      class="toggle-btn"
+      type="button"
+    >
+      {{ isLogin ? 'Sign Up' : 'Sign In' }}
+    </ion-button>
+  </div>
+</ion-content>
